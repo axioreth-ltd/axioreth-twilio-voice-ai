@@ -1,0 +1,23 @@
+{
+  "name": "axioreth-twilio-voice-ai",
+  "version": "1.0.0",
+  "description": "AXIORETH Sentinel Voice — Real-Time CPU Telemetry & Fraud Triage Hotline for Twilio Voice AI Hackathon",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "license": "MIT",
+  "keywords": [
+    "twilio",
+    "voice-ai",
+    "conversation-relay",
+    "media-streams",
+    "anomaly-detection",
+    "axioreth"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

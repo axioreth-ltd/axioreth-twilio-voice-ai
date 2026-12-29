@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AXIORETH Sentinel Voice — Twilio Voice AI Hotline</title>
+  <style>
+    :root { --bg:#070b14; --card:#0f172a; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; background:radial-gradient(circle at top left,#142544 0%,var(--bg) 55%); color:var(--text); }
+    .wrap { max-width:980px; margin:0 auto; padding:28px 20px 60px; }
+    .hero { background:linear-gradient(135deg,rgba(14,165,233,0.14),rgba(99,102,241,0.1)); border:1px solid rgba(56,189,248,0.3); border-radius:16px; padding:24px 26px; margin-bottom:20px; }
+    h1 { margin:6px 0 8px; font-size:32px; }
+    .eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent); font-weight:700; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:18px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    input, select { background:#162036; color:var(--text); border:1px solid #334155; border-radius:8px; padding:9px 12px; font-size:14px; flex:1; min-width:220px; }
+    button { background:linear-gradient(135deg,#0ea5e9,#6366f1); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; }
+    button.sec { background:#162036; border:1px solid #334155; }
+    .transcript { background:#090f1d; border:1px solid var(--border); border-radius:10px; padding:14px; min-height:130px; margin-top:12px; font-size:14px; line-height:1.5; }
+    .msg { margin-bottom:8px; }
+    .msg b { color:var(--accent); }
+    pre { background:#090f1d; border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto; font-size:12.5px; color:#7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">AXIORETH LTD · Twilio Voice AI Hackathon · Track 1: The Voice AI Agent</div>
+      <h1>AXIORETH Sentinel Voice</h1>
+      <p style="color:#cbd5e1;margin:0">Real-time phone hotline for zero-GPU CPU anomaly triage, split-conformal escalation, and SHA-256 cryptographic audit receipts — powered by Twilio ConversationRelay &amp; Media Streams.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Live Voice Hotline Simulator (Uses Exact ConversationRelay Engine)</h2>
+      <div class="row">
+        <input id="utt" type="text" placeholder="Type or click a voice command (e.g. Run insurance triage)">
+        <button id="send-btn" type="button">Speak to Agent</button>
+      </div>
+      <div class="row">
+        <button class="sec" type="button" data-q="Run UK insurance claim triage">UK Insurance Triage</button>
+        <button class="sec" type="button" data-q="Check data center telemetry latency spike">Telemetry Spike</button>
+        <button class="sec" type="button" data-q="Compare AXIORETH benchmark against Isolation Forest">Verified Benchmarks</button>
+        <button class="sec" type="button" data-q="Sign cryptographic audit receipt">Sign SHA-256 Receipt</button>
+      </div>
+      <div id="transcript" class="transcript"><div class="msg"><b>Sentinel Voice:</b> Welcome to AXIORETH Sentinel Voice. Ask for insurance triage, telemetry spike, robot torque, benchmark comparison, or sign receipt.</div></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Judge Outbound Call Trigger (Twilio REST API)</h2>
+      <p style="color:var(--muted);margin:0 0 8px;font-size:14px">Trigger an outbound Twilio Voice AI call to any E.164 phone number once Twilio credentials are configured in environment variables.</p>
+      <div class="row">
+        <input id="phone" type="text" placeholder="+14155550199">
+        <select id="mode" style="max-width:220px"><option value="conversation-relay">ConversationRelay</option><option value="media-streams">Media Streams (Free Trial)</option></select>
+        <button id="call-btn" type="button">Trigger Outbound Call</button>
+      </div>
+      <pre id="call-out">Ready. Webhook endpoints: /twiml/conversation-relay and /twiml/media-streams</pre>
+    </section>
+  </div>
+  <script>
+    const tr = document.getElementById("transcript");
+    async function sendTurn(text) {
+      if (!text.trim()) return;
+      tr.innerHTML += '<div class="msg"><b>Caller:</b> ' + text + '</div>';
+      const r = await fetch("/api/voice-turn", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ utterance: text }) });
+      const d = await r.json();
+      tr.innerHTML += '<div class="msg"><b>Sentinel Voice:</b> ' + d.spoken + '</div>';
+      if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(d.spoken); u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+    }
+    document.getElementById("send-btn").onclick = () => { const el = document.getElementById("utt"); sendTurn(el.value); el.value = ""; };
+    document.querySelectorAll("button[data-q]").forEach(b => b.onclick = () => sendTurn(b.dataset.q));
+    document.getElementById("call-btn").onclick = async () => {
+      const r = await fetch("/api/trigger-call", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ to: document.getElementById("phone").value, mode: document.getElementById("mode").value }) });
+      document.getElementById("call-out").textContent = JSON.stringify(await r.json(), null, 2);
+    };
+  </script>
+</body>
+</html>
